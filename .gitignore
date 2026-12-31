@@ -2,5 +2,10 @@ node_modules
 .vercel
 .env*
 .DS_Store
+
+# Private campaign material. It stays on the owner's computer and must never be committed.
 src/compendium/
-lib/names.js
+tools/compendium.mjs
+tools/seed.mjs
+tools/texts.mjs
+tools/dmnotes.mjs

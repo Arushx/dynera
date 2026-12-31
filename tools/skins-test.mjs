@@ -1,6 +1,6 @@
 // node tools/skins-test.mjs : dice cases, collections and trades, with a pretend file store.
 import assert from "node:assert/strict";import {createHash} from "node:crypto";
-console.error=()=>{};const PROD="https://dynera-seven.vercel.app";Object.assign(process.env,{DISCORD_CLIENT_ID:"1234567890",DISCORD_CLIENT_SECRET:"test-secret"});delete process.env.VERCEL_ENV;
+console.error=()=>{};const PROD="https://dynera-seven.vercel.app";Object.assign(process.env,{DISCORD_CLIENT_ID:"1234567890",PLAYER_NAMES:JSON.stringify([{as:"a player",names:["Zebulon"]}]),DISCORD_CLIENT_SECRET:"test-secret"});delete process.env.VERCEL_ENV;
 const files=new Map(),et=t=>'"'+createHash("md5").update(t).digest("hex")+'"',fail=n=>Object.assign(Error(n),{name:n}),tick=()=>new Promise(r=>setTimeout(r,Math.random()*3));let clashes=0,gate=0,held=[],crash="";
 // together(n): the next n reads of the dice file wait for each other, so their writes are sure to collide.
 const together=n=>{gate=n},meet=()=>new Promise(r=>{held.push(r);if(held.length>=gate){gate=0;held.splice(0).forEach(f=>f())}});
