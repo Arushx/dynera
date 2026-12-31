@@ -1,0 +1,23 @@
+{
+  "name": "dynera-chronicle",
+  "version": "1.0.0",
+  "description": "The Chronicle of Dynera",
+  "scripts": {
+    "seed": "node tools/seed.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@vercel/blob": "^3.0.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "cannon-es": "^0.20.0",
+    "esbuild": "^0.28.2",
+    "mespeak": "^2.0.2",
+    "vercel": "^69.10.0"
+  },
+  "private": true
+}

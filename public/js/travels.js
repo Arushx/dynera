@@ -1,0 +1,9 @@
+// Where the party has been, in order. x and y are pixels on the 1707 by 887 map. To add a stop, add a line at the end.
+// left: put the name on the left. via: the bend of the road that leads here. how: the way they came. guess: the map doesn't say where this is. lost: how they got here isn't written down.
+export const stops=[
+{id:"agratospon",name:"Agratospon",x:665.7,y:641,from:1,to:5,text:"Strangers meet in the Olde Shield Inn, the pirates attack, and the party goes down into the King's Vault for the Crown of Many Kings."},
+{id:"aberdvari",name:"Aberdvari",x:688.4,y:564.5,from:6,to:13,via:[650,606],how:"By carriage, to answer Cibren Zith's summons",text:"They infiltrate the Party beneath the capital, find Christa among the statues, and follow a shopkeeper into his magic shop."},
+{id:"the-palisade",name:"The Palasayde",x:653,y:443,from:13,to:19,via:[722,498],how:"Through Johnathan's teleportation circle, as the ground shook",text:"The smugglers' island, by the town of Iuliacorum. They meet Palas, and leave by ship with his base burning behind them.",hide:"iuliacorum"},
+{id:"honata",name:"Honata, Tatsuda",x:620,y:354.7,from:20,to:22,left:true,via:[668,392],how:"By ship, then by Deduce's teleportation",text:"Gariel's home. Ivan and Deduce study death through the night, the torn pages are restored, and the wedding is close."},
+{id:"hellandviland",name:"Hellandviland",x:715,y:380,from:22,to:24,via:[668,340],how:"Two and a half days by nullship",text:"The cult's island, where the Shattering's wave breaks over them, Ivan runs, and Aquila waits in the last clearing.",guess:true},
+{id:"nip",name:"Nip",x:172.8,y:128,from:30,to:35,via:[520,-30],how:"",text:"Stranded among the whalers of Sertoq, with a whale hunt at dawn. Karthic sends Gariel home, and the others find a scholar who is looking for Lethe too.",lost:true}];

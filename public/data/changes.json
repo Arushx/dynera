@@ -1,0 +1,37 @@
+[
+{"day":"2026-12-31","title":"Cleaner sheets and better imports","items":[
+["new", "Characters", "#/characters", "A damage per round calculator on every sheet. It uses your own attacks and shows how they do against different armor, with a More info button that walks through the sums."],
+["new", "Characters", "#/characters", "Pictures behind your sheet. Pick one of eight scenes or use your own."],
+["better", "Characters", "#/characters", "The sheet has one clear font, more room and bigger numbers, on phones too."],
+["fixed", "Characters", "#/characters", "Imports from D&D Beyond no longer ask for skills, gear or options the sheet already has, and no longer add feats that aren't on it. Characters you imported earlier are put right when you open them."],
+["better", "Characters", "#/characters", "Unfinished picks say how many are left, like “2 of 3, pick 1 more”."],
+["fixed", "Dice", "#/characters", "Past rolls are easier to read, big totals no longer run into the dice, and huge rolls are summed up in words."],
+["new", "Site", "#/changes", "This change log."],
+["fixed", "Games", "#/cases", "In the case opening, the pointers now bend the way the cards move. My dice no longer says ×2 on dice that already have their own tile."],
+["fixed", "Games", "#/mini", "Typing in the Mini Crossword goes square by square, so a wrong letter from a crossing word no longer gets stuck in the middle of your answer."],
+["new", "Games", "#/mini", "Mini Crossword keys: Enter goes to the next word, Shift and Enter goes back, and Space switches between across and down."],
+["new", "Characters", "#/rules", "A Rules section where you can look up classes, species, backgrounds, feats, spells, items and creatures, with much more to pick from in the creator."],
+["new", "Games", "#/cases", "A market for dice: sell your spares and buy other people's with marks, the play coins you earn from daily games. Marks can't be bought or cashed out."],
+["new", "Games", "#/cases", "A fourth case, the Nachtenburg Strongbox, with 12 new dice and a new secret."],
+["fixed", "Table", "#/meet", "Find a time lines up again, and it gets greener the more people are free."]]},
+{"day":"2026-12-30","title":"Characters, dice and accounts","items":[
+["new", "Characters", "#/characters", "5.5e character sheets and a step by step creator, with homebrew, Foundry export, printing and D&D Beyond import."],
+["new", "Dice", "#/dice", "3D dice you can throw from a sheet or on their own."],
+["new", "Games", "#/cases", "Dice cases: finish a daily game to earn one, open it for a dice skin, and trade with other players."],
+["new", "Account", "#/account", "Sign in with Discord to keep characters, dice and scores on every device."],
+["new", "Games", "#/stats", "Your stats: how you've done in every daily game."],
+["new", "Games", "#/dynerle", "Hard mode in Dynerle. Hard mode wins get a star when you share."],
+["new", "Previously on", "#/previously", "A recap of the last session with sound, the most unhinged quotes and a clip from the table."],
+["better", "Codex", "#/codex", "Names say how they're pronounced, with a speaker button to hear them."]]},
+{"day":"2026-12-29","title":"More games and the party's route","items":[
+["new", "Map", "#/map", "The party's travels drawn on the map, stop by stop."],
+["new", "Games", "#/mini", "Mini Crossword and Strings, two new daily games."],
+["better", "Games", "#/dive", "Dive has better questions, and you can tap a question afterwards to see every answer that counts."],
+["new", "Web", "#/web", "Find one thing in the Web by typing its name."],
+["fixed", "Web", "#/web", "The Web no longer goes blank when you leave and come back."],
+["better", "Site", "#/", "Pages are grouped into menus, and everything works on phones."]]},
+{"day":"2026-12-26","title":"The Chronicle opens","items":[
+["new", "Sessions", "#/sessions", "Every session with a short summary and a full chronicle."],
+["new", "Codex", "#/codex", "People, places, gods and things, with search, sorting and filters."],
+["new", "Table", "#/meet", "Meet finds the best time to play, and Add takes new sessions, lore and fixes."]]}
+]

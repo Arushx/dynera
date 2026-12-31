@@ -1,0 +1,5 @@
+/* The speaker button beside a name in a page heading. */
+.hname{white-space:nowrap}
+.spk.hear{position:relative;width:2rem;min-width:0;height:2rem;margin-left:.7rem;vertical-align:middle;font-size:1rem;letter-spacing:0;transform:translateY(-.08em)}
+.spk.hear svg{width:17px;height:17px}
+.spk.hear::after{content:"";position:absolute;inset:50% auto auto 50%;width:max(44px,100%);height:max(44px,100%);transform:translate(-50%,-50%);border-radius:50%}

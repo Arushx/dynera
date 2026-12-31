@@ -1,0 +1,9 @@
+.ac-page{max-width:48rem}.ac-body section{margin-top:2.6rem}.ac-body h2{font-size:1.8rem;margin-bottom:.6rem}.ac-body p{max-width:38rem}.ac-state,.ac-dim{color:var(--dim)}
+.ac-go{display:inline-flex;align-items:center;gap:.6rem}.ac-chat{width:1.3em;height:1.3em}
+.ac-list{margin:0 0 1rem;padding-left:1.2em}.ac-list li{margin:.25rem 0}
+.ac-move{background:var(--pane);border:1px solid var(--came);border-radius:4px;padding:1.1rem 1.3rem 1.3rem}.ac-move p{margin:.2rem 0 1rem}
+.ac-name{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.ac-name input{flex:1 1 12rem;min-width:0;max-width:22rem;min-height:2.6rem;background:var(--lead);border:1px solid var(--stone);border-radius:3px;padding:.5rem .8rem}
+.ac-check{display:flex;gap:.7rem;align-items:center;min-height:2.6rem;max-width:38rem;cursor:pointer}.ac-check input{width:1.25rem;height:1.25rem;flex:none;accent-color:var(--amber)}
+.ac-end{border-top:1px solid var(--came);padding-top:1.6rem}.btn.ghost.ac-red{color:#ff9a90;box-shadow:inset 0 0 0 1px var(--ember)}
+@media(min-width:60.01rem){.ac-in:not([hidden]){display:inline-flex;align-items:center;gap:.5rem}}.ac-dot{display:grid;place-items:center;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--pane2);border:1px solid var(--stone);color:var(--amber);font:700 1rem/1 var(--ui)}.ac-nm{max-width:8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac-page .btn{min-height:2.6rem}
