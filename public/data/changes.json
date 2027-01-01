@@ -1,5 +1,7 @@
 [
-{"day":"2027-01-01","title":"Race traits that count","items":[
+{"day":"2027-01-01","title":"Live chat, and race traits that count","items":[
+["new", "Chat", "#/chat", "A live chat for the group, under Experimental. Sign in, pick a name and picture, and talk."],
+["new", "Your account", "#/account", "Profile pictures. Yours shows in the corner of the site and next to your chat messages."],
 ["fixed", "Characters", "#/characters", "Traits from older-book species now change the sheet. Half-Elves get their languages, Darakhul resist poison and necrotic damage, and claws, bites and horns show up in your attacks."],
 ["better", "Characters", "#/characters", "Your species comes first under Features & traits, with its size, speed and darkvision. Advantage on certain saves, like saves against being charmed, is listed next to your saving throws."]
 ]},
