@@ -131,6 +131,8 @@ export async function rename(name){const r=await api("",{step:"name",name});if(S
 /** Sets the profile picture, or takes it away with "". */
 export async function picture(data){const r=await api("",{step:"pic",data});if(S.user)S.user={...S.user,pic:r.pic};tell();return r.pic}
 export const chat=b=>api("",b);
+/** The forum. A picture is allowed to be bigger than everything else. */
+export const forum=b=>api(b.step==="forum.pic"?"?pic":"",b);
 // Takes everything that belongs to the signed-in account off this device.
 async function wipe(u){for(const st of["chars","brew"])for(const r of await all(st))if(r.acc===u)await edit(st,r.id,()=>null);const here=new Set((await all("chars")).map(r=>r.id));await edit("meta","shares",o=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>here.has(k))))}
 // After the account is gone, what is left here becomes this device's own.

@@ -1,27 +1,15 @@
-import {css,h,ask,toast,icon} from "./pc/ui.js";import * as store from "./pc/store.js";import {face,shrink} from "./face.js";import {loginHref} from "./account.js";
+import {css,h,ask,toast,icon} from "./pc/ui.js";import * as store from "./pc/store.js";import {face} from "./face.js";import {gate,links} from "./gate.js";
 // The group's live chat. It asks the server for news every few seconds while the page is open, and slows down when nobody is talking.
-const KEY="scribe-key",DRAFT="chat-draft",MAX=1000,newId=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const DRAFT="chat-draft",MAX=1000,newId=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join("");
 const safe=f=>{try{return f()}catch{return null}},time=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
 const day=t=>{const d=new Date(t),n=new Date,y=new Date;y.setDate(n.getDate()-1);return d.toDateString()===n.toDateString()?"Today":d.toDateString()===y.toDateString()?"Yesterday":d.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric",...(d.getFullYear()===n.getFullYear()?{}:{year:"numeric"})})};
-const links=s=>String(s).split(/(https?:\/\/[^\s<>"']+)/g).map((p,i)=>{if(i%2===0)return h(p);const end=/[.,!?;:)\]]+$/.exec(p)?.[0]||"",u=p.slice(0,p.length-end.length);return`<a href="${h(u)}" target="_blank" rel="noopener noreferrer nofollow">${h(u)}</a>${h(end)}`}).join("");
 export async function chat(root){
   await Promise.all([css("/css/account.css"),css("/css/chat.css")]);
   let off=false,timer=0,S=null,tries=0,busy=false,asleep=false,unread=0,touched=Date.now(),heard=0;const title="Chat · The Chronicle of Dynera",waiting=new Map();
   root.innerHTML=`<div class="wrap ch-page"><h1>Chat</h1><div class="ch-body"><p class="ac-state">Opening the chat…</p></div></div>`;const B=root.querySelector(".ch-body"),$=q=>B.querySelector(q);
-  const call=b=>store.chat(b),key=()=>safe(()=>sessionStorage.getItem(KEY))||"";
+  const call=b=>store.chat(b);
 
-  /* ---------- getting in ---------- */
-  const door=(html,after)=>{clearTimeout(timer);S=null;B.innerHTML=html;after?.()};
-  const signin=()=>door(`<p class="lede">Talk with the rest of the group, live.</p><p><a class="btn" href="${h(loginHref("#/chat"))}">Sign in with Discord</a></p><p class="ac-dim">The chat is private. You need to be in the group, or have the passphrase.</p>`);
-  const phrase=msg=>door(`<p class="lede">The chat is for the group.</p><form class="ac-name"><label for="ch-key">Passphrase</label><input id="ch-key" type="password" required autocomplete="current-password"><button class="btn">Come in</button></form>${msg?`<p class="ch-err" role="alert">${h(msg)}</p>`:""}`,()=>{$("form").onsubmit=async e=>{e.preventDefault();const k=$("#ch-key").value,b=$("form .btn");b.disabled=true;b.textContent="Checking";await enter(k,true)}});
-  function join(r){let pic=r.pic;const draw=()=>{$(".ch-me").innerHTML=face($("#ch-name").value||r.name,pic,"ch-big")};
-    door(`<p class="lede">Pick how you show up in the chat.</p><form class="ch-join"><div class="ch-who"><span class="ch-me"></span><div><label class="btn ghost">Choose a picture<input type="file" accept="image/*" class="ch-file"></label></div></div><label for="ch-name">Name</label><input id="ch-name" maxlength="40" required autocomplete="nickname" value="${h(r.name)}"><p class="ac-dim">Everyone in the chat sees this name and picture. You can change both on your account page.</p><button class="btn">Join the chat</button></form>`,()=>{draw();$("#ch-name").oninput=draw;
-      $(".ch-file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(f)try{pic=await shrink(f);draw()}catch(x){toast(x.message)}};
-      $("form").onsubmit=async e=>{e.preventDefault();const b=$("form>.btn");b.disabled=true;try{if(pic!==r.pic)await store.picture(pic);const j=await call({step:"chat.join",name:$("#ch-name").value,key:key()});store.me(true).catch(()=>{});if(!off)start(j)}catch(x){toast(x.message);b.disabled=false}}})}
-  async function enter(k=key(),typed){
-    try{const r=await call({step:"chat.open",key:k});if(off)return;tries=0;if(typed)safe(()=>sessionStorage.setItem(KEY,k));r.joined?start(r):join(r)}
-    catch(e){if(off)return;const n=e.data?.need;if(n==="signin")return signin();if(n==="key"){if(typed||!S)return phrase(typed?e.message:"");return phrase()}
-      if(S)return again(e);door(`<p class="ch-err" role="alert">${h(e.message)}</p><p><button type="button" class="btn">Try again</button></p>`,()=>{$("button").onclick=()=>{B.innerHTML=`<p class="ac-state">Opening the chat…</p>`;enter()}})}}
+  const{enter,signin,begin}=gate({box:B,back:"#/chat",what:"chat",lede:"Talk with the rest of the group, live.",isOff:()=>off,leave:()=>{clearTimeout(timer);S=null},inside:()=>!!S,start:r=>{tries=0;start(r)},again});
 
   /* ---------- the chat itself ---------- */
   function start(r){const was=S;S={me:r.me,ticket:r.ticket,rev:r.rev,msgs:new Map,people:r.people};take(r,true);heard=[...S.msgs.values()].at(-1)?.at||0;
@@ -65,5 +53,5 @@ export async function chat(root){
   const bye=()=>{if(S)fetch("/api/me",{method:"POST",keepalive:true,credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({step:"chat.leave",ticket:S.ticket})}).catch(()=>{})};
   document.addEventListener("visibilitychange",seen);addEventListener("online",seen);addEventListener("pagehide",bye);for(const t of["pointerdown","keydown"])addEventListener(t,wake);
   const stop=store.onSync(s=>{if(s.known&&!s.user&&S)signin()});
-  const s=await store.me().catch(()=>null);if(off)return()=>{};if(s?.known&&!s.ready)door(`<p class="lede">The chat needs sign-in, and that isn't switched on here.</p>`);else if(s?.known&&!s.user)signin();else await enter();
+  const s=await store.me().catch(()=>null);if(off)return()=>{};await begin(s);
   return()=>{off=true;clearTimeout(timer);stop();bye();document.removeEventListener("visibilitychange",seen);removeEventListener("online",seen);removeEventListener("pagehide",bye);for(const t of["pointerdown","keydown"])removeEventListener(t,wake)}}

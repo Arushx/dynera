@@ -1,5 +1,6 @@
 [
-{"day":"2027-01-01","title":"Live chat, and race traits that count","items":[
+{"day":"2027-01-01","title":"A forum, live chat, and race traits that count","items":[
+["new", "Forum", "#/forum", "Post memes, stories and questions, with pictures and GIFs. Vote things up or down and answer each other. It's under Experimental, for the group only."],
 ["new", "Chat", "#/chat", "A live chat for the group, under Experimental. Sign in, pick a name and picture, and talk."],
 ["new", "Your account", "#/account", "Profile pictures. Yours shows in the corner of the site and next to your chat messages."],
 ["fixed", "Characters", "#/characters", "Traits from older-book species now change the sheet. Half-Elves get their languages, Darakhul resist poison and necrotic damage, and claws, bites and horns show up in your attacks."],
