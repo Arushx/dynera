@@ -45,6 +45,7 @@ const QA=[["Reading",[
 ["We found out the answer to an open question. Where does it go?",`<p>New sessions are checked for answers automatically. To add one yourself, find the question under <a href="#/questions/open">Still open</a> and press <strong>We know this</strong>.</p>`],
 ["How do I take something down?",`<p>Open <strong>Remove a session</strong> at the bottom of <a href="#/scribe">Add a session</a>, or <strong>Remove lore</strong> at the bottom of <a href="#/scribe/lore">Add lore</a>.</p>`]]],
 ["Good to know",[
+["Who can read the chat?",`<p>Only people in the group, or people who signed in and entered the passphrase. Everyone there sees your display name and picture. It keeps the last 300 messages, and you can delete your own.</p>`],
 ["What's the passphrase?",`<p>It's needed to add, edit or suggest anything. Reading is open to everyone. Ask whoever sent you this site.</p><p>If you're in the group and <a href="#/account">sign in with Discord</a>, you don't need it.</p>`],
 ["Who can see what I add?",`<p>Anyone with the link can read what's published. The list of suggestions, notes and edits is private: it's only shown to people with the passphrase. Transcripts you use for a quick version aren't kept. The quick version is written by Google's free AI, and Google may review what it's sent, so cut out anything private first.</p>`]]]];
 export function help(){

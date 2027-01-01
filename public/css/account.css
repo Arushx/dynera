@@ -7,3 +7,5 @@
 .ac-end{border-top:1px solid var(--came);padding-top:1.6rem}.btn.ghost.ac-red{color:#ff9a90;box-shadow:inset 0 0 0 1px var(--ember)}
 @media(min-width:60.01rem){.ac-in:not([hidden]){display:inline-flex;align-items:center;gap:.5rem}}.ac-dot{display:grid;place-items:center;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--pane2);border:1px solid var(--stone);color:var(--amber);font:700 1rem/1 var(--ui)}.ac-nm{max-width:8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ac-page .btn{min-height:2.6rem}
+.ac-dot{overflow:hidden;font-style:normal}.ac-dot img{width:100%;height:100%;object-fit:cover;display:block}.ac-dot.ch-big,.ac-dot.ac-big{width:5.5rem;height:5.5rem;font-size:2.8rem}
+.ac-pic{display:flex;flex-wrap:wrap;align-items:center;gap:1rem}.ac-pic .btn,.ch-who .btn{display:inline-flex;align-items:center}.ac-pic input[type=file],.ch-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}label.btn:focus-within{outline:2px solid var(--sky);outline-offset:3px}

@@ -1,4 +1,4 @@
-import {createHash} from "node:crypto";import {deny,J} from "../lib/auth.js";import {text} from "../lib/clean.js";import {redactLoose} from "../lib/names.js";
+import {createHash} from "node:crypto";import {deny,J} from "../lib/auth.js";import {text} from "../lib/clean.js";import {redactLoose} from "../lib/names.js";import {chat,picOk,refresh,forget as leaveChat} from "../lib/chat.js";
 import {ready,site,foreign,body,who,clear,issue,read,write,change,drop,under,home,equal,isMember,isOwner} from "../lib/session.js";
 export const maxDuration=60;
 // One person's own characters, homebrew and game stats, and the characters people chose to show the party.
@@ -20,13 +20,14 @@ export async function GET(req){try{
   if(want&&fast(me.uid))return out(bad("Too many requests. Wait a minute.",429));
   if(want==="char"){const id=q.get("char");if(!ID.test(id))return out(bad("That character could not be found.",404));const r=await read(cfile(me.uid,id));return out(r.data?J({doc:r.data,etag:r.etag,sum:has(me.index.characters,id)?.sum||""}):bad("That character could not be found.",404))}
   if(want)return out(J(await read(ufile(me.uid,want))));
-  const x=me.index;return out(J({ready:true,user:{id:me.uid,name:me.name,made:x.made,chosen:!!x.name,member:await isMember(me.uid),...(await isOwner(me.uid)?{shelf:true}:{})},characters:x.characters,homebrew:x.homebrew,games:x.games,settings:x.settings}))}
+  const x=me.index;return out(J({ready:true,user:{id:me.uid,name:me.name,made:x.made,chosen:!!x.name,pic:x.pic||"",chat:!!x.chat,member:await isMember(me.uid),...(await isOwner(me.uid)?{shelf:true}:{})},characters:x.characters,homebrew:x.homebrew,games:x.games,settings:x.settings}))}
   catch(e){return out(oops("get",e))}}
 
 export async function POST(req){
   const no=foreign(req);if(no)return out(no);const{b,no:big}=await body(req,1.2e6);if(big)return out(big);
   try{
     if(typeof b.step==="string"&&b.step.startsWith("party.")){const wrong=await deny(typeof b.key==="string"?b.key:"",req);return out(wrong||await party(req,b))}
+    if(typeof b.step==="string"&&b.step.startsWith("chat."))return out(await chat(req,b));
     const me=await who(req);if(!me)return out(signin(req));if(fast(me.uid))return out(bad("Too many changes at once. Wait a minute.",429));
     return out(await mine(req,b,me))}
   catch(e){return out(oops(String(b.step).slice(0,20),e))}}
@@ -47,10 +48,11 @@ async function mine(req,b,me){const u=me.uid,ix=home(u);
     if(!obj(b.data)||!etagOk(b.ifMatch??null))return bad("That could not be read.");if(size(b.data)>MAX[k])return bad(k==="homebrew"?"Your homebrew is too big for the account (1 MB at most).":"Those stats are too big to save.",413);
     const file=ufile(u,k),etag=await write(file,b.data,b.ifMatch??null);if(!etag)return conflict(file);let gone=false;await change(ix,x=>{gone=!x;return x?{...x,[k]:etag}:undefined});if(gone){await drop([file]);return signin(req)}return J({ok:true,etag})}
   if(b.step==="settings"){if(!obj(b.data)||size(b.data)>MAX.settings)return bad("Those settings could not be saved.");await change(ix,x=>x?{...x,settings:b.data}:undefined);return J({ok:true})}
-  if(b.step==="name"){const name=text(b.name,40)?.replace(/[\u0000-\u001f\u007f]/g,"").replace(/\s+/g," ").slice(0,40).trim();if(!name)return bad("Enter a name of up to 40 characters.");await change(ix,x=>x?{...x,name}:undefined);const r=J({ok:true,name});r.headers.append("set-cookie",issue(req,u,name));return r}
+  if(b.step==="name"){const name=text(b.name,40)?.replace(/[\u0000-\u001f\u007f]/g,"").replace(/\s+/g," ").slice(0,40).trim();if(!name)return bad("Enter a name of up to 40 characters.");const index=await change(ix,x=>x?{...x,name}:undefined);if(index)await refresh({uid:u,name,index});const r=J({ok:true,name});r.headers.append("set-cookie",issue(req,u,name));return r}
+  if(b.step==="pic"){if(!picOk(b.data))return bad("That picture could not be used. Try a different one.");const index=await change(ix,x=>x?{...x,pic:b.data}:undefined);if(index)await refresh({uid:u,name:me.name,index});return J({ok:true,pic:b.data})}
   if(b.step==="forget"){if(b.sure!=="delete")return bad("Confirm that you want to delete the account.");
     let sids=[];if((await read(PFILE)).data)await change(PFILE,d=>{sids=(d?.items||[]).filter(i=>i.u===u).map(i=>i.sid);return sids.length?{...d,items:d.items.filter(i=>i.u!==u)}:undefined});if(sids.length)await drop(sids.map(pfile));
-    let skins=null;try{skins=await import("../lib/skins.js")}catch{}await skins?.forget?.(u);
+    let skins=null;try{skins=await import("../lib/skins.js")}catch{}await skins?.forget?.(u);if(me.index.chat)await leaveChat(u);
     // The index goes last, so this can be tried again if something fails. Then anything another device wrote meanwhile goes too.
     const files=(await under(`user/${u}/`)).filter(f=>f!==ix);if(files.length)await drop(files);await drop([ix]);const late=await under(`user/${u}/`);if(late.length)await drop(late);await skins?.forget?.(u);
     const r=J({ok:true});r.headers.append("set-cookie",clear(req));return r}
