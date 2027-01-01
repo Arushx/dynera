@@ -41,6 +41,7 @@ const V={
  stats(){return page("./stats.js","stats","Your stats",{lore})},
  changes(){return page("./changes.js","changes","Change log")},
  chat(){return page("./chat.js","chat","Chat")},
+ forum(id){return page("./forum.js","forum","Forum",{id})},
  account(){return page("./account.js","account","Your account")},
  sessions(){set(`<div class="wrap"><h1>Sessions</h1><p class="lede">${lore.sessions.length} sessions on record, newest first.</p><div style="margin-top:2.4rem">${[...lore.sessions].reverse().map(row).join("")}</div></div>${foot}`,"Sessions")},
  session(n,anchor){const s=lore.sessions.find(x=>x.number===+n);if(!s)return V.lost();set(sessionHTML(s)+foot,`Session ${s.number}: ${s.title}`);wireSession(main,s,anchor);if(anchor)requestAnimationFrame(()=>document.getElementById(anchor)?.scrollIntoView())},

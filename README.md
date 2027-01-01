@@ -29,6 +29,7 @@ npm install
 node tools/account-test.mjs
 node tools/skins-test.mjs
 node tools/chat-test.mjs
+node tools/forum-test.mjs
 node tools/pc-test.mjs
 node tools/dpr-test.mjs
 ```

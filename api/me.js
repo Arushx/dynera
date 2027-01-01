@@ -1,5 +1,5 @@
-import {createHash} from "node:crypto";import {deny,J} from "../lib/auth.js";import {text} from "../lib/clean.js";import {redactLoose} from "../lib/names.js";import {chat,picOk,refresh,forget as leaveChat} from "../lib/chat.js";
-import {ready,site,foreign,body,who,clear,issue,read,write,change,drop,under,home,equal,isMember,isOwner} from "../lib/session.js";
+import {createHash} from "node:crypto";import {deny,J} from "../lib/auth.js";import {text} from "../lib/clean.js";import {redactLoose} from "../lib/names.js";import {chat,picOk,refresh,forget as leaveChat} from "../lib/chat.js";import {forum,picture,forget as leaveForum,BIG} from "../lib/forum.js";
+import {ready,site,foreign,body,who,signed,clear,issue,read,write,change,drop,under,home,equal,isMember,isOwner} from "../lib/session.js";
 export const maxDuration=60;
 // One person's own characters, homebrew and game stats, and the characters people chose to show the party.
 const ID=/^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$/,MAX={char:3e5,homebrew:1048576,games:2e5,settings:8000},CHARS=40,PARTY=60,KEEP=180*864e5,PFILE="party.json";
@@ -15,7 +15,8 @@ const signin=req=>{const r=J({error:"Sign in first."},401);if(ready(req))r.heade
 
 export async function GET(req){try{
   if(!ready(req))return out(J({ready:false,user:null}));
-  const q=new URL(req.url,site(req).origin).searchParams,me=await who(req),want=["char","homebrew","games"].find(k=>q.has(k));
+  const q=new URL(req.url,site(req).origin).searchParams;if(q.has("pic"))return out(await picture(req,q.get("pic")));
+  const me=await who(req),want=["char","homebrew","games"].find(k=>q.has(k));
   if(!me){if(want)return out(signin(req));return out(J({ready:true,user:null}))}
   if(want&&fast(me.uid))return out(bad("Too many requests. Wait a minute.",429));
   if(want==="char"){const id=q.get("char");if(!ID.test(id))return out(bad("That character could not be found.",404));const r=await read(cfile(me.uid,id));return out(r.data?J({doc:r.data,etag:r.etag,sum:has(me.index.characters,id)?.sum||""}):bad("That character could not be found.",404))}
@@ -24,10 +25,12 @@ export async function GET(req){try{
   catch(e){return out(oops("get",e))}}
 
 export async function POST(req){
-  const no=foreign(req);if(no)return out(no);const{b,no:big}=await body(req,1.2e6);if(big)return out(big);
+  const no=foreign(req);if(no)return out(no);// Forum pictures are the one thing that may be this big, and only from someone signed in.
+  const large=new URL(req.url,site(req).origin).searchParams.has("pic");if(large&&!signed(req))return out(signin(req));
+  const{b,no:big}=await body(req,large?BIG:1.2e6);if(big)return out(big);if(large&&b.step!=="forum.pic")return out(bad("Unknown step."));
   try{
     if(typeof b.step==="string"&&b.step.startsWith("party.")){const wrong=await deny(typeof b.key==="string"?b.key:"",req);return out(wrong||await party(req,b))}
-    if(typeof b.step==="string"&&b.step.startsWith("chat."))return out(await chat(req,b));
+    if(typeof b.step==="string"&&b.step.startsWith("chat."))return out(await chat(req,b));if(typeof b.step==="string"&&b.step.startsWith("forum."))return out(await forum(req,b));
     const me=await who(req);if(!me)return out(signin(req));if(fast(me.uid))return out(bad("Too many changes at once. Wait a minute.",429));
     return out(await mine(req,b,me))}
   catch(e){return out(oops(String(b.step).slice(0,20),e))}}
@@ -52,7 +55,7 @@ async function mine(req,b,me){const u=me.uid,ix=home(u);
   if(b.step==="pic"){if(!picOk(b.data))return bad("That picture could not be used. Try a different one.");const index=await change(ix,x=>x?{...x,pic:b.data}:undefined);if(index)await refresh({uid:u,name:me.name,index});return J({ok:true,pic:b.data})}
   if(b.step==="forget"){if(b.sure!=="delete")return bad("Confirm that you want to delete the account.");
     let sids=[];if((await read(PFILE)).data)await change(PFILE,d=>{sids=(d?.items||[]).filter(i=>i.u===u).map(i=>i.sid);return sids.length?{...d,items:d.items.filter(i=>i.u!==u)}:undefined});if(sids.length)await drop(sids.map(pfile));
-    let skins=null;try{skins=await import("../lib/skins.js")}catch{}await skins?.forget?.(u);if(me.index.chat)await leaveChat(u);
+    let skins=null;try{skins=await import("../lib/skins.js")}catch{}await skins?.forget?.(u);if(me.index.chat){await leaveForum(u);await leaveChat(u)}
     // The index goes last, so this can be tried again if something fails. Then anything another device wrote meanwhile goes too.
     const files=(await under(`user/${u}/`)).filter(f=>f!==ix);if(files.length)await drop(files);await drop([ix]);const late=await under(`user/${u}/`);if(late.length)await drop(late);await skins?.forget?.(u);
     const r=J({ok:true});r.headers.append("set-cookie",clear(req));return r}
