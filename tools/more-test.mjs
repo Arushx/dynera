@@ -22,7 +22,7 @@ for (const s of src.sources) { t('allowed licence', ['CC-BY-4.0', 'OGL-1.0a'].in
 t('no unresolved book', ![...codes.keys()].some(c => ['bfrd', 'kp', 'deepmx', 'tdcs', 'wz'].includes(c))); t('full OGL', /15\s*\.?\s*COPYRIGHT NOTICE/i.test(src.ogl.text) && /1\. Definitions/.test(src.ogl.text));
 
 // references
-const ref = (r, k, w) => t('reference exists', ids.has(r) && (!k || kind.get(r) === k), `${w} -> ${r}`), sizes = new Set(['sm', 'med', 'lg', 'tiny']), traitOk = s => /^(skills|languages|weapon|armor|tool|dr|di|ci|saves):[a-z0-9:]+$/i.test(s);
+const ref = (r, k, w) => t('reference exists', ids.has(r) && (!k || kind.get(r) === k), `${w} -> ${r}`), sizes = new Set(['sm', 'med', 'lg', 'tiny']), traitOk = s => /^(skills|languages|weapon|armor|tool|dr|di|ci|saves):[a-z0-9:-]+$/i.test(s);
 for (const [k, l] of Object.entries(more)) for (const e of l) {
   for (const a of e.adv || []) { for (const r of a.refs || []) ref(r, null, e.id); for (const r of a.from || []) if (a.type === 'choice') ref(r, null, e.id); else if (a.type === 'size') t('size', sizes.has(r), e.id); for (const x of [...(a.fixed instanceof Array ? a.fixed : []), ...(a.pick || []).flatMap(p => p.from)]) t('trait key', traitOk(x), `${e.id} ${x}`); for (const p of a.pick || []) t('enough to pick from', p.from.length >= p.count, e.id); }
   if (new Set((e.adv || []).map(a => `${a.id}:${a.level}`)).size !== (e.adv || []).length) t('adv ids differ', false, e.id);
@@ -59,6 +59,20 @@ for (const lv of [1, 5, 20]) {
   for (const f of O.feats) run(`${f.name} ${lv}`, () => { const n = { ...base[lv], extraFeats: [f.id] }; fill(n); });
 }
 // lineages, one by one
+// race traits have to reach the numbers on the sheet, not only the list of features
+{ const full = (slug, ...want) => { let c = E.choose(base[5], R, 'species', O.species.find(x => x.slug === slug).id);
+    for (const w of want) { const q = E.check(c, R).find(x => x.options?.some(o => o.label === w && !o.off) && x.step === 'species'); if (!q) throw Error('no choice of ' + w); c = E.choose(c, R, q.key, [w].map(l => q.options.find(o => o.label === l).value)); }
+    return E.derive(c, R); }, has = (l, ...v) => { for (const x of v) if (!l.includes(x)) throw Error(`${x} missing from ${l}`); };
+  for (const s of O.species) run(`${s.name}: traits reach the sheet`, () => { const d = full(s.slug), names = d.features.filter(f => f.type === 'species').map(f => f.name);
+    for (const a of s.adv) for (const r of a.refs || []) has(names, R.get(r).name);
+    if (/Languages/.test(s.desc) && !s.adv.some(a => a.title === 'Languages')) throw Error('languages are only text'); });
+  for (const f of O.features.filter(f => f.src === 'species')) run(`${f.of} ${f.name}: resistances apply`, () => { if (f.adv.some(a => a.refs || a.from)) return; const m = /^(?:.*?\. )?[^.]*you have resistance (?:to|against) (\w+) damage(?: and (\w+) damage)?/i.exec(f.desc.replace(/<[^>]+>/g, '')); if (!m || /until|minute|action/i.test(m[0])) return; has(f.adv.flatMap(a => a.fixed || []), ...m.slice(1).filter(Boolean).map(x => 'dr:' + x)); });
+  run('half-elf languages', () => has(full('half-elf', 'Giant').profs.languages, 'common', 'elvish', 'giant'));
+  run('darakhul resistances', () => has(full('darakhul').defenses.dr, 'poison', 'necrotic'));
+  run('save notes', () => has(full('half-elf').saveNotes.map(x => x.text), 'saving throws against being charmed'));
+  for (const [s, n, t] of [['catfolk', 'claws', 'slashing'], ['darakhul', 'bite', 'piercing'], ['minotaur', 'horns', 'piercing']]) run(`${s} ${n}`, () => { const a = full(s).attacks.find(x => x.id === 'unarmed'); if (!a.name.includes(n) || a.dmg[0].type !== t || !/^1d/.test(a.dmg[0].f)) throw Error(JSON.stringify(a)); });
+  run('derro tenebrous flesh', () => { const a = full('derro', 'Mutated'), b = full('derro', 'Mutated', 'Tenebrous Flesh'); if (b.ac.value !== a.ac.value + 1) throw Error(`${a.ac.value} then ${b.ac.value}`); });
+}
 for (const f of O.features.filter(f => f.kind === 'lineage')) run(`lineage ${f.name}`, () => { const s = O.species.find(x => x.slug === f.of), c = E.choose(base[5], R, 'species', s.id), q = E.check(c, R).find(x => x.options?.some(o => o.value === f.id)); const n = fill(E.choose(c, R, q.key, [f.id])); if (!E.derive(n, R)._walk.has.has(f.id)) throw Error('not taken'); });
 for (const s of O.subclasses) for (const lv of [1, 5, 20]) run(`${s.name} ${lv}`, () => { const k = cls(s.cls); let n = start(k, lv); if (lv > 2) n = E.setSub(n, k.id, s.id); n = fill(n); if (lv > 2 && n.classes[0].sub !== s.id) throw Error('was replaced'); const D = E.derive(n, R), W = D._walk; if (lv === 20) for (const a of s.adv) for (const r of a.refs) if (!W.has.has(r)) throw Error('feature missing ' + r); const o = open(n); if (o.length) throw Error('still open: ' + o[0]); for (const f of [...W.has.keys()].map(R.get)) for (const a of f?.act || []) for (const d of a.dmg || []) if (/@|undefined|NaN/.test(E.formula(d.f, D, { mod: 3 }))) throw Error(`formula ${d.f}`); });
 // quick fill keeps to the core rules
