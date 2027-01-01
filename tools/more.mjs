@@ -3,6 +3,7 @@
 // The repo is only read as data. Each book's own Document.json decides whether it may be used at all.
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { raceFix } from './racefix.mjs';
 
 const ROOT = process.argv[2]; if (!ROOT) { console.error('Usage: node tools/more.mjs <path to open5e-api>'); process.exit(2); }
 const OUT = fileURLToPath(new URL('../public/rules/', import.meta.url)), DATA = ROOT.replace(/\/$/, '') + '/data/';
@@ -494,6 +495,7 @@ for (const code of ['tob-2023', 'tob2', 'tob3', 'ccdx', 'a5e-mm', 'tob']) {
 for (const e of [...species, ...backgrounds, ...feats, ...subclasses, ...features]) { e.adv = e.adv.filter(a => a.type !== 'trait' || a.fixed.length || a.pick.length); e.adv.forEach((a, i) => a.id = 'a' + (i + 1)); }
 
 // ---------- sources
+raceFix({ species, features });
 const count = {}; const tally = (t, l) => { for (const e of l) { const c = e.src && BOOK[e.src] ? e.src : e.book; (count[c] ||= {})[t] = (count[c][t] || 0) + 1; } };
 const byName = l => l.sort((a, b) => a.name.localeCompare(b.name)); byName(species); byName(backgrounds); byName(feats); byName(subclasses); byName(spells); byName(items); byName(creatures);
 tally('species', species); tally('backgrounds', backgrounds); tally('feats', feats); tally('subclasses', subclasses); tally('features', features); tally('spells', spells); tally('items', items); tally('creatures', creatures);

@@ -891,10 +891,11 @@ export function derive(c, R0) {
   }
   { // unarmed strike
     const ability = monkDie || clsBySlug.monk && !armor && !shield ? bestAb(['str', 'dex']) : 'str', am = abilities[ability].mod, b = dmgBon('mwak'); let n = am + b.n; if (ability === 'str' && rageOn) n += num(W.scale['barbarian.rage-damage'], 2);
-    const die = monkDie ? (/^\d/.test(monkDie) ? monkDie : '1' + monkDie) : has('unarmed-fighting') ? (equipped.length || shield ? '1d6' : '1d8') : '';
-    const dt = { f: die ? die + (n ? signed(n) : '') : String(Math.max(0, 1 + n)), type: 'bludgeoning' };
+    const die0 = monkDie ? (/^\d/.test(monkDie) ? monkDie : '1' + monkDie) : has('unarmed-fighting') ? (equipped.length || shield ? '1d6' : '1d8') : '';
+    const nat = W.owned.map(o => o.e.nat).find(isObj), faces = t => num(/d(\d+)/.exec(t || '')?.[1]), die = nat && faces(nat.die) > faces(die0) ? nat.die : die0;   // claws, horns and the like
+    const dt = { f: die ? die + (n ? signed(n) : '') : String(Math.max(0, 1 + n)), type: nat?.type || 'bludgeoning' };
     const hdU = dice['bonuses.mwak.attack'];
-    finish({ id: 'unarmed', name: 'Unarmed strike', hit: am + S.prof + Math.floor(atkBon('mwak')) + exPen, ability, prof: true, dmg: [dt, ...b.p], range: '5 ft', count: extraAtk, props: [], mastery: null, masteryOn: false, notes: [`Or grapple or shove: Strength or Dexterity save, DC ${8 + S.prof + Math.max(abilities.str.mod, monkDie ? abilities.dex.mod : -9)}`], crit, magic: 0, ...(hdU ? { hitDice: hdU } : {}), type: 'melee' });
+    finish({ id: 'unarmed', name: nat ? `Unarmed strike (${nat.name})` : 'Unarmed strike', hit: am + S.prof + Math.floor(atkBon('mwak')) + exPen, ability, prof: true, dmg: [dt, ...b.p], range: '5 ft', count: extraAtk, props: [], mastery: null, masteryOn: false, notes: [`Or grapple or shove: Strength or Dexterity save, DC ${8 + S.prof + Math.max(abilities.str.mod, monkDie ? abilities.dex.mod : -9)}`], crit, magic: 0, ...(hdU ? { hitDice: hdU } : {}), type: 'melee' });
   }
   // cantrips that attack or deal damage
   const shapeCast = !form || by === 'shapechange' || by === 'wild-shape' && has('beast-spells'), canCast = !noArmor && shapeCast;
@@ -957,7 +958,7 @@ export function derive(c, R0) {
   let now = 0; for (const x of items) { let u = x.it.in, free = false, g = 0; while (u && g++ < 20) { const p = byUid.get(u); if (!p) break; if (magicBag.test(p.e.slug || '')) free = true; u = p.it.in; } if (!free) now += num(x.e.weight) * x.it.qty; }
   now += Object.values(c.coin).reduce((a, b) => a + num(b), 0) / 50;
   let si = SIZES.indexOf(size); if (si < 0) si = 2; if (flag('powerfulBuild')) si++;
-  const carry = abilities.str.score * 15 * [.5, 1, 1, 2, 4, 8, 16][si], weight = { now: Math.round(now * 100) / 100, max: ovNum('weight') ?? carry };
+  const carry = abilities.str.score * 15 * [.5, 1, 1, 2, 4, 8, 16][si] * (flag('strongBack') ? 4 / 3 : 1), weight = { now: Math.round(now * 100) / 100, max: ovNum('weight') ?? carry };
   if (weight.now > weight.max) { warnings.push('Carrying too much'); if (c.opts.encumbrance) for (const k of ['walk', 'fly', 'swim', 'climb', 'burrow']) if (speed[k] > 5) speed[k] = 5; }
   const attuned = items.filter(x => x.it.attuned && x.e.attune !== false).length, attune = { now: attuned, max: ovNum('attune') ?? bend('attributes.attunement.max', 3) };
   if (attuned > attune.max) warnings.push(`Attuned to ${attuned} items, the limit is ${attune.max}`);
@@ -980,8 +981,14 @@ export function derive(c, R0) {
   for (const k of ['abilities.str.min']) list(k);
   if (fx.size) { const bad = new Set(); for (const [k, l] of fx) if (!used.has(k)) for (const f of l) if (f.brew && !/^(flags|token|macro)\b|^scale\.|^bonuses\.([mr]wak\.(attack|damage)|[mr]sak\.attack)$/.test(k)) bad.add(`${f.src}: "${f.raw.replace('unusable:', '')}" is not understood, so it does nothing`); for (const b of bad) warnings.push(b); }
 
+  // "Advantage on saves against being charmed": too narrow for a roll to know about, so the sheet says it next to the saves
+  const saveNotes = [];
+  for (const f of features) if (f.type === 'species') { const t = String(f.desc || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const m = /\badvantage on ((?:(?:str|dex|con|int|wis|cha)\w+ |ability checks and )?saving throws[^.,]*)/i.exec(t), w = m ? m[1] : /\bmake (saving throws against [^.,]*?) with advantage/i.exec(t)?.[1];
+    if (w) saveNotes.push({ name: f.name, text: w.trim().replace(/ you make to/, ' to') }); }
+
   const D = {
-    level: L, prof: S.prof, abilities, skills, ac, init, speed, hp, hd, senses, size, profs, mastery: [...W.mastery.keys()], defenses, slots, pact, casting, attacks, features, actions, weight, attune,
+    saveNotes, level: L, prof: S.prof, abilities, skills, ac, init, speed, hp, hd, senses, size, profs, mastery: [...W.mastery.keys()], defenses, slots, pact, casting, attacks, features, actions, weight, attune,
     conditions: [...cond], warnings, scale: W.scale,
     initMode: Math.sign(im), tools, extraAttacks: extraAtk, conc, death, exhaustion: ex, toggles, resources, canCast, rollBonus: { save: dice['bonuses.abilities.save'] || [], check: dice['bonuses.abilities.check'] || [] }, ...(wild ? { wild, form: { id: wild.id, name: wild.name, by, cr: wild.cr, size, traits: arr(wild.traits), actions: arr(wild.actions), bonus: arr(wild.bonus), reactions: arr(wild.reactions), legendary: arr(wild.legendary), keepsFeatures: !poly, casts: shapeCast } } : {}),
     choicesLeft: 0,
@@ -1076,7 +1083,7 @@ function traitOptions(R, pat, W) {
   const p = String(pat).split(':'), star = p[p.length - 1] === '*', kind = p[0] === 'tools' ? 'tool' : p[0];
   if (kind === 'skills') { const sk = isObj(R.misc.skills) && Object.keys(R.misc.skills).length ? R.misc.skills : Object.fromEntries(Object.entries(SKILL).map(([k, v]) => [k, { name: v[0] }])); return (star ? Object.keys(sk) : [p[1]]).map(k => ({ value: 'skills:' + k, label: sk[k]?.name || k })); }
   if (kind === 'saves') return (star ? ABIL : [p[1]]).map(k => ({ value: 'saves:' + k, label: ABIL_NAME[k] || k }));
-  if (kind === 'languages') { const l = arr(R.misc.languages); return (star ? l.filter(x => p.length < 3 || (p[1] === 'standard' ? !x.rare : p[1] === 'exotic' ? !!x.rare : true)) : [l.find(x => last(x.slug) === last(pat)) || { slug: last(pat), name: cap1(last(pat)) }]).map(x => ({ value: 'languages:' + last(x.slug), label: x.name })); }
+  if (kind === 'languages') { const l = arr(R.misc.languages); return (star ? l.filter(x => p.length < 3 || (p[1] === 'standard' ? !x.rare : p[1] === 'exotic' ? !!x.rare : true)) : [l.find(x => last(x.slug) === last(pat)) || { slug: last(pat), name: cap1(last(pat).replace(/-/g, ' ')) }]).map(x => ({ value: 'languages:' + last(x.slug), label: x.name })); }
   if (kind === 'tool') { const l = arr(R.misc.tools), cat = x => { const s = String(x.slug).replace(/^tools?:/, '').split(':'); return x.group || x.type || (s.length > 1 ? s[0] : TOOLCAT[s[0].toLowerCase()]); }; const want = p.length > 2 ? p[1] : TOOLS[p[1]] ? p[1] : null; return (star || want && p.length === 2 ? l.filter(x => !(TOOLS[last(x.slug)]) && (!want || cat(x) === want)) : [l.find(x => last(x.slug) === last(pat)) || { slug: last(pat), name: cap1(last(pat)) }]).map(x => ({ value: x.key || `tool:${cat(x) ? cat(x) + ':' : ''}${last(x.slug)}`, label: x.name })); }
   if (kind === 'weapon') {
     if (!star && ['sim', 'mar'].includes(p[1]) && p.length < 3) return [{ value: pat, label: { sim: 'Simple weapons', mar: 'Martial weapons' }[p[1]] || cap1(p[1]) }];
